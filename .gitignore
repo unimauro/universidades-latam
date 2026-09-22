@@ -4,3 +4,7 @@ etl/venv/
 .DS_Store
 node_modules/
 data/universidades-latam-raw.json
+
+# generado por ETL
+etl/cache/
+*.log
