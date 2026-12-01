@@ -4,9 +4,32 @@
 **Repo:** https://github.com/unimauro/universidades-latam
 **Carpeta local:** `/Users/unimauro/Documents/Repos/universidades-latam`
 
-Ranking bibliométrico abierto y reproducible (OpenAlex CC0 + SCImago). 966 universidades auditadas, 21 países.
+Ranking bibliométrico abierto y reproducible (OpenAlex CC0 + SCImago). 882 universidades auditadas, 21 países.
 
-**Última actualización:** agosto 2026 · **Estado:** v1 publicado y en vivo · **Enriquecimiento calidad:** 200/966 (798 pendientes).
+**Última actualización:** 1-dic-2026 (corte OpenAlex 2026-12-01, SJR 2025) · **Estado:** v1.1 en commit local, SIN push · **%Q1:** 196/882 (top ~180 corte jul-2026 recalculado + top 18 Perú corte dic-2026).
+
+---
+
+## 🗓️ Actualización 1-dic-2026 (para entrega a periodista)
+
+**Hecho**
+- ETL re-ejecutado con OpenAlex al 1-dic-2026 (951 entidades → 882 universidades tras auditoría). SCImago: SJR 2025 sigue siendo la última edición (parquet sjrdata idéntico al de julio).
+- `pull_base.py`: sin mailto personal; paginación `page=` (OpenAlex ya exige API key para `cursor=`).
+- **Hallazgo xpac:** el `works_count` de la ficha institucional OpenAlex ahora incluye registros de repositorio (tesis/datasets). En Perú infla 1,3×–3,5× (UCV 88.304 vs 34.884). Volumen y citas/pub ahora usan `/works` estándar (`etl/auditar.py`). 37 universidades marcadas `repos.`.
+- Nuevo `etl/construir.py` (antes el paso raw → índice no estaba versionado; se reconstruyó la fórmula: h/max, cpp con tope p95, log10 volumen y citas).
+- Exclusiones nuevas: 36 sub-unidades por `lineage` (facultades/campus cuyo padre ya está: doble conteo), 9 centros nuevos, colisiones Saint Louis University (Madrid ← Missouri) y **Universidad San Pedro (Perú ← "USP" = Universidade de São Paulo)**, duplicado ESIC. Corregido: UNICEN estaba excluida por error como "centro".
+- %Q1: denominador = solo revistas con ISSN (antes incluía repositorios como "fuente" y subestimaba). Recalculado offline para el corte de julio con su caché.
+- Verificación manual (top-cited + raw affiliations): UNI, UNMSM, PUCP, UPCH, UNSAAC, UCV correctas; mega-colaboraciones (DUNE, Belle II, 1000 Genomes, RAINFOR) presentes. Colegio Mayor de Cundinamarca: h alto por WHO World Mental Health Surveys (real).
+- UI: fecha de corte visible (hero, nota de tabla, pie), sección "Límites", auditoría con cifras desde `meta`, nombres peruanos en español, asistente IA con fecha y advertencias.
+
+**Pendiente (por prioridad)**
+- [ ] **Push** a master (no se hizo; requiere OK de Carlos) y revisar en móvil la página publicada.
+- [ ] **API key OpenAlex gratuita** (la cuota anónima por IP se agotó el 1-dic con varios agentes en paralelo). Con key: completar %Q1 de Perú (posiciones 19–65) y del resto (~690).
+- [ ] %Q1 de julio (top ~180) es de otro corte que el índice: re-enriquecer con key para homogeneizar.
+- [ ] h-index, citas y serie anual siguen saliendo de la ficha institucional (con xpac). Evaluar recalcular h y citas sobre `/works` estándar (costoso: 1+ llamada por universidad).
+- [ ] Revisar más colisiones por acrónimo (como "USP"): buscar universidades cuyo top-cited tenga afiliación cruda de otro país.
+- [ ] UPR: se excluyeron campus (Mayagüez, Río Piedras, Ciencias Médicas, Humacao) por regla de lineage y queda "UPR System"; decidir si se prefiere mostrar campus.
+- [ ] Nombres en español para universidades no peruanas que OpenAlex muestra en inglés.
 
 ---
 
@@ -41,7 +64,7 @@ Elegir uno según el objetivo del momento:
 
 ## 🔴 P0 — Datos e integridad (base de todo)
 
-- [ ] **Completar enriquecimiento Q1-Q2 / per cápita / N&S** de las **798 universidades restantes** (hoy solo 200/966 tienen calidad). Bloqueo: OpenAlex introdujo cuota (1.000 req/día gratis, ~200 unis/día). Opciones: (a) re-correr `etl/enriquecer.py` tras cada reset UTC ~4 días (resume solo), o (b) ~$0.40 de saldo en openalex.org/pricing y correr una vez. Comando: `cd etl && /Users/unimauro/Documents/Repos/universidades-peru/etl/venv/bin/python enriquecer.py`.
+- [ ] **Completar enriquecimiento Q1-Q2 / per cápita / N&S** de las **798 universidades restantes** (hoy solo 200/966 tienen calidad). Bloqueo: OpenAlex introdujo cuota (1.000 req/día gratis, ~200 unis/día). Opciones: (a) re-correr `etl/enriquecer.py` tras cada reset UTC ~4 días (resume solo), o (b) ~$0.40 de saldo en openalex.org/pricing y correr una vez. Comando: `cd etl && ~/.venvs/universidades-latam/bin/python enriquecer.py --paises PE --refrescar` (ver README).
 - [ ] **Segunda pasada de auditoría** de colisiones/afiliaciones cuando esté el Q1 completo (revisar el caso flaggeado "National University College PR" y el clúster Puerto Rico con %Q1 alto por revistas US-indexed).
 - [ ] **Recalcular el índice incorporando calidad (Q1-Q2)** una vez completo, para que el ranking premie excelencia y no solo impacto de citas.
 
@@ -70,6 +93,6 @@ Elegir uno según el objetivo del momento:
 ## Notas técnicas
 
 - **Fuentes:** OpenAlex (CC0), SCImago SJR (parquet ikashnitsky/sjrdata). Sin presupuesto/patentes (no existen cross-country).
-- **ETL:** `etl/pull_base.py` (bibliometría base), `etl/enriquecer.py` (Q1/per cápita/N&S, resumible). Venv reutilizado de universidades-peru.
+- **ETL:** `etl/pull_base.py` → `etl/auditar.py` → `etl/construir.py` → `etl/enriquecer.py` (resumible, piso de cuota). Venv `~/.venvs/universidades-latam`.
 - **Gotcha OpenAlex:** cuota diaria desde jul-2026; el `by` (serie anual) tiene 2026/2027 parciales → excluir en cálculos de tendencia.
 - Dashboard estático (HTML+Chart.js+Leaflet, sin build). Deploy: GitHub Pages rama master.

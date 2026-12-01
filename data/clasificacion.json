@@ -1,0 +1,222 @@
+{
+ "I4210112085": {
+  "tipo": "centro",
+  "nombre": "Navarre Institute of Health Research",
+  "motivo": "auditoría jul-2026: centro/instituto, no universidad"
+ },
+ "I105140100": {
+  "tipo": "centro",
+  "nombre": "Madrid Institute for Advanced Studies",
+  "motivo": "auditoría jul-2026: centro/instituto, no universidad"
+ },
+ "I2802473995": {
+  "tipo": "centro",
+  "nombre": "Balseiro Institute",
+  "motivo": "auditoría jul-2026: centro/instituto, no universidad"
+ },
+ "I4210132884": {
+  "tipo": "centro",
+  "nombre": "Barcelona Institute of Science and Technology",
+  "motivo": "auditoría jul-2026: centro/instituto, no universidad"
+ },
+ "I2801907474": {
+  "tipo": "centro",
+  "nombre": "Southwestern Educational Society",
+  "motivo": "auditoría jul-2026: centro/instituto, no universidad"
+ },
+ "I4210160447": {
+  "tipo": "colision",
+  "nombre": "Universidad de Londres",
+  "motivo": "auditoría jul-2026: colisión de afiliación (=University of London UK)"
+ },
+ "I4210150658": {
+  "tipo": "centro",
+  "nombre": "Institut Químic de Sarrià",
+  "motivo": "auditoría jul-2026: centro/instituto, no universidad"
+ },
+ "I4210100306": {
+  "tipo": "centro",
+  "nombre": "Achucarro Basque Center for Neuroscience",
+  "motivo": "auditoría jul-2026: centro/instituto, no universidad"
+ },
+ "I3018203808": {
+  "tipo": "centro",
+  "nombre": "University Center Augusto Motta",
+  "motivo": "auditoría jul-2026: centro/instituto, no universidad"
+ },
+ "I4210121976": {
+  "tipo": "centro",
+  "nombre": "Centro de Estudios Monetarios y Financieros",
+  "motivo": "auditoría jul-2026: centro/instituto, no universidad"
+ },
+ "I41870": {
+  "tipo": "centro",
+  "nombre": "Military Institute of Engineering",
+  "motivo": "auditoría jul-2026: centro/instituto, no universidad"
+ },
+ "I4210161302": {
+  "tipo": "centro",
+  "nombre": "Vale Technological Institute",
+  "motivo": "auditoría jul-2026: centro/instituto, no universidad"
+ },
+ "I3130643134": {
+  "tipo": "centro",
+  "nombre": "Ensenada Institute of Technology",
+  "motivo": "auditoría jul-2026: centro/instituto, no universidad"
+ },
+ "I4210145284": {
+  "tipo": "centro",
+  "nombre": "Technological Institute of Celaya",
+  "motivo": "auditoría jul-2026: centro/instituto, no universidad"
+ },
+ "I4210164365": {
+  "tipo": "centro",
+  "nombre": "Institut Nacional d'Educació Física de Catalunya",
+  "motivo": "auditoría jul-2026: centro/instituto, no universidad"
+ },
+ "I2801171336": {
+  "tipo": "centro",
+  "nombre": "Durango Institute of Technology",
+  "motivo": "auditoría jul-2026: centro/instituto, no universidad"
+ },
+ "I36020712": {
+  "tipo": "centro",
+  "nombre": "Sonora Institute of Technology",
+  "motivo": "auditoría jul-2026: centro/instituto, no universidad"
+ },
+ "I3084848766": {
+  "tipo": "centro",
+  "nombre": "Tuxtla Gutierrez Institute of Technology",
+  "motivo": "auditoría jul-2026: centro/instituto, no universidad"
+ },
+ "I2802176441": {
+  "tipo": "centro",
+  "nombre": "Basque Center for Applied Mathematics",
+  "motivo": "auditoría jul-2026: centro/instituto, no universidad"
+ },
+ "I4210136482": {
+  "tipo": "centro",
+  "nombre": "Federal Center for Technological Education of Minas Gerais",
+  "motivo": "auditoría jul-2026: centro/instituto, no universidad"
+ },
+ "I158509141": {
+  "tipo": "centro",
+  "nombre": "Federal Center for Technological Education Celso Suckow da Fonseca",
+  "motivo": "auditoría jul-2026: centro/instituto, no universidad"
+ },
+ "I4210163230": {
+  "tipo": "centro",
+  "nombre": "Universidad Hospital Italiano",
+  "motivo": "auditoría jul-2026: centro/instituto, no universidad"
+ },
+ "I59493104": {
+  "tipo": "centro",
+  "nombre": "Institut d'Estudis Catalans",
+  "motivo": "auditoría jul-2026: centro/instituto, no universidad"
+ },
+ "I135038448": {
+  "tipo": "centro",
+  "nombre": "Higher Institute of Technologies and Applied Sciences",
+  "motivo": "auditoría jul-2026: centro/instituto, no universidad"
+ },
+ "I173713965": {
+  "tipo": "centro",
+  "nombre": "Institut Barcelona d'Estudis Internacionals",
+  "motivo": "auditoría jul-2026: centro/instituto, no universidad"
+ },
+ "I107371206": {
+  "tipo": "centro",
+  "nombre": "Federal Institute of São Paulo",
+  "motivo": "auditoría jul-2026: centro/instituto, no universidad"
+ },
+ "I4210138102": {
+  "tipo": "centro",
+  "nombre": "University Center of Brasília",
+  "motivo": "auditoría jul-2026: centro/instituto, no universidad"
+ },
+ "I34661226": {
+  "tipo": "centro",
+  "nombre": "Centro de Estudios Políticos y Constitucionales",
+  "motivo": "auditoría jul-2026: centro/instituto, no universidad"
+ },
+ "I3131044416": {
+  "tipo": "centro",
+  "nombre": "Jorge Amado University Center",
+  "motivo": "auditoría jul-2026: centro/instituto, no universidad"
+ },
+ "I3133460883": {
+  "tipo": "centro",
+  "nombre": "Mexicali Institute of Technology",
+  "motivo": "auditoría jul-2026: centro/instituto, no universidad"
+ },
+ "I4210095853": {
+  "tipo": "centro",
+  "nombre": "Antioquia Institute of Technology",
+  "motivo": "auditoría jul-2026: centro/instituto, no universidad"
+ },
+ "I4210135767": {
+  "tipo": "centro",
+  "nombre": "Instituto Florestal",
+  "motivo": "auditoría dic-2026: instituto estatal de investigación forestal (SP), no universidad"
+ },
+ "I4405260580": {
+  "tipo": "centro",
+  "nombre": "Centro de Investigación Científica de Yucatán, A.C",
+  "motivo": "auditoría dic-2026: centro de investigación CONAHCYT, no universidad"
+ },
+ "I4401727000": {
+  "tipo": "centro",
+  "nombre": "Ministerio de Educación del Ecuador",
+  "motivo": "auditoría dic-2026: ministerio, no universidad"
+ },
+ "I4405259935": {
+  "tipo": "centro",
+  "nombre": "Secretaria da Educação do Estado do Ceará",
+  "motivo": "auditoría dic-2026: secretaría estatal, no universidad"
+ },
+ "I4387152150": {
+  "tipo": "centro",
+  "nombre": "Escola de Saúde Pública do Ceará",
+  "motivo": "auditoría dic-2026: escuela de gobierno estatal, no universidad"
+ },
+ "I4404532936": {
+  "tipo": "centro",
+  "nombre": "Fundación La Salle de Ciencias Naturales",
+  "motivo": "auditoría dic-2026: fundación de investigación, no universidad"
+ },
+ "I4405253594": {
+  "tipo": "centro",
+  "nombre": "Centro Paula Souza",
+  "motivo": "auditoría dic-2026: autarquía que administra Fatecs/Etecs, no universidad"
+ },
+ "I4210109247": {
+  "tipo": "centro",
+  "nombre": "Instituto Sedes Sapientiae",
+  "motivo": "auditoría dic-2026: instituto de formación clínica, no universidad"
+ },
+ "I187476118": {
+  "tipo": "colision",
+  "nombre": "Saint Louis University",
+  "motivo": "auditoría dic-2026: entidad del campus Madrid con papers de Saint Louis University (Missouri, EE. UU.); sus trabajos más citados tienen afiliación \"Saint Louis, MO, US\""
+ },
+ "I4387154273": {
+  "tipo": "duplicado",
+  "nombre": "ESIC University",
+  "motivo": "auditoría dic-2026: duplicado de ESIC Business & Marketing School (mismos papers, misma sede Pozuelo de Alarcón); se conserva una sola entidad"
+ },
+ "I4210090181": {
+  "tipo": "centro",
+  "nombre": "Instituto de Tecnologia de Alimentos",
+  "motivo": "auditoría dic-2026: instituto estatal de investigación (ITAL, SP), no universidad"
+ },
+ "I4405286046": {
+  "tipo": "centro",
+  "nombre": "Instituto de Comunicação e Informação Científica e Tecnológica em Saúde",
+  "motivo": "auditoría dic-2026: instituto de Fiocruz (fundación de investigación), no universidad"
+ },
+ "I4210131481": {
+  "tipo": "colision",
+  "nombre": "Universidad San Pedro",
+  "motivo": "auditoría dic-2026: OpenAlex le atribuye papers firmados solo como \"USP\" (Universidade de São Paulo, Brasil): 7 de sus 8 trabajos más citados son brasileños. Su h-index y citas no son confiables; excluida hasta que OpenAlex corrija"
+ }
+}

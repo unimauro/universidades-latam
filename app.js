@@ -73,7 +73,18 @@ async function boot() {
   document.querySelectorAll('#tRank th').forEach(th => th.addEventListener('click', () => { const k = th.dataset.k; sortAsc = sortK === k ? !sortAsc : (k === 'name' || k === 'cc'); sortK = k; drawRank(); }));
   render();
 }
-function render() { renderPodio(); renderKpis(); drawRank(); drawPaises(); drawMap(); drawCmp(); }
+function fechaCorte() {
+  const f = (window._meta || {}).corte_openalex; if (!f) return '—';
+  const [y, m, d] = f.split('-').map(Number);
+  return new Date(y, m - 1, d || 1).toLocaleDateString('es-PE', { day: 'numeric', month: 'short', year: 'numeric' });
+}
+function renderMeta() {
+  const M = window._meta || {};
+  const t = document.getElementById('corteTag'); if (t && M.corte_openalex) t.textContent = 'Datos: OpenAlex al ' + fechaCorte() + ' · SCImago SJR ' + (M.sjr || 2025);
+  const n = document.getElementById('nQ1'); if (n && M.enriquecidos) n.textContent = M.enriquecidos;
+  document.querySelectorAll('[data-m]').forEach(el => { const v = M[el.dataset.m]; if (v != null) el.textContent = v; });
+}
+function render() { renderMeta(); renderPodio(); renderKpis(); drawRank(); drawPaises(); drawMap(); drawCmp(); }
 
 // ---- Trayectoria: crecimiento en años CERRADOS (excluye parciales 2026-2027) ----
 const LAST_CLOSED = 2025; // último año con indexación razonablemente completa en OpenAlex
@@ -176,7 +187,7 @@ function renderKpis() {
     ['Países', nPais, 'Latinoamérica + España'],
     ['#1 de la región', esc((top.name || '').slice(0, 22)), (FLAG[top.cc] || '') + ' índice ' + top.score],
     ['#1 de Latinoamérica', topLat ? esc(topLat.name.slice(0, 22)) : '—', topLat ? (FLAG[topLat.cc] || '') + ' puesto #' + topLat.rank : ''],
-    ['Publicaciones totales', fmtN(totW), 'OpenAlex, acumulado'],
+    ['Publicaciones (suma)', fmtN(totW), 'suma por universidad; un paper en coautoría cuenta en cada una'],
   ];
   el.innerHTML = k.map(x => `<div class="kpi"><div class="v">${x[1]}</div><div class="l">${x[0]}</div><div class="s">${x[2] || ''}</div></div>`).join('');
 }
@@ -200,7 +211,7 @@ function drawRank() {
   const medal = r => r === 1 ? '🥇' : r === 2 ? '🥈' : r === 3 ? '🥉' : '';
   tb.innerHTML = rows.slice(0, 300).map(u => `<tr class="${u.rank <= 3 ? 'top' : ''}">
     <td class="rk">${medal(u.rank) || u.rank}</td>
-    <td><span class="uname">${esc(u.name)}</span></td>
+    <td><span class="uname">${esc(u.name)}</span>${u.flag === 'repositorio' ? ' <span class="pill" title="La ficha OpenAlex de esta universidad cuenta ' + fmtN(u.works_oa) + ' registros (incluye repositorio: tesis, datasets); aquí se usan ' + fmtN(u.works) + ' trabajos estándar">repos.</span>' : ''}</td>
     <td><span class="flag">${FLAG[u.cc] || ''}</span>${esc(PAIS[u.cc] || u.cc)}</td>
     <td class="n"><span class="idx"><span class="ibar"><i style="width:${Math.round(100 * u.score / maxScore)}%"></i></span><b>${u.score}</b></span></td>
     <td class="n">${fmtN(u.works)}</td>
@@ -210,11 +221,11 @@ function drawRank() {
     <td class="n">${u.q1_pct != null ? u.q1_pct + '%' : '<span class="pill">…</span>'}</td>
     <td class="n">${(() => { const t = trend(u); if (!t) return '—'; const ar = t.dir === 'up' ? '▲' : t.dir === 'down' ? '▼' : '▬'; const cl = t.dir === 'up' ? '#1d9e6a' : t.dir === 'down' ? '#d1495b' : '#8a94ad'; return `<span class="trend" style="color:${cl};display:inline-flex;align-items:center;gap:6px;justify-content:flex-end">${sparkSVG(t.spark, t.dir)} ${ar}${t.pct > 0 ? '+' : ''}${t.pct}%</span>`; })()}</td>
   </tr>`).join('');
-  const ce = window._meta?.centros_excluidos || 0, co = window._meta?.colisiones || 0;
+  const M = window._meta || {}, ce = M.centros_excluidos || 0, co = M.colisiones || 0, su = M.subunidades_excluidas || 0, du = M.duplicados || 0;
   document.getElementById('rankNote').innerHTML = `${rows.length} universidades` + (rows.length > 300 ? ' (mostrando 300)' : '') +
-    `. Índice impact-weighted. ${window._meta?.q1pend ? 'Calidad %Q1 (SCImago) en proceso para las de menor puesto. ' : ''}` +
-    `<strong>Auditado</strong>: se excluyeron ${ce} centros/institutos (no universidades) y ${co} colisión de afiliación (OpenAlex mezcló una entidad extranjera homónima). ` +
-    `Fuente: OpenAlex (CC0)${window._meta?.extraido ? ', ' + window._meta.extraido : ''}.`;
+    `. Índice de impacto ponderado. ${M.q1pend ? '%Q1 (SCImago) calculado para ' + M.enriquecidos + ' universidades; “…” = pendiente. ' : ''}` +
+    `<strong>Auditado</strong>: se excluyeron ${ce} centros/institutos, ${su} sub-unidades (facultades/campus ya contados en su universidad), ${co} colisiones de afiliación y ${du} duplicado. ` +
+    `Fuente: OpenAlex (CC0), datos al ${fechaCorte()}; SCImago SJR ${M.sjr || 2025}.`;
 }
 
 function paisAgg() {
@@ -289,6 +300,7 @@ async function sendChat() {
   let ctx = 'Eres el asistente del Ranking de Universidades de Latinoamérica y España, bibliométrico y abierto (OpenAlex CC0). Responde corto, en español, solo sobre el ranking. No inventes.';
   if (U[0]) ctx += ` #1 región: ${U[0].name} (índice ${U[0].score}). Total ${U.length} universidades, 21 países.`;
   const topLat = U.find(u => u.region === 'Latinoamérica'); if (topLat) ctx += ` #1 Latinoamérica: ${topLat.name}.`;
+  ctx += ` Datos OpenAlex al ${fechaCorte()}, SCImago SJR 2025. Mide producción e impacto de investigación, no docencia ni calidad institucional; es exploratorio y no oficial. Si preguntan por una universidad, da su puesto, índice, h-index y citas/pub. Top Perú: ${U.filter(u => u.cc === 'PE').slice(0, 5).map(u => u.name + ' #' + u.rank).join('; ')}.`;
   try {
     const r = await fetch(CFG.AI_ENDPOINT, { method: 'POST', headers: { 'Content-Type': 'application/json', 'X-Client-Token': CFG.AI_TOKEN }, body: JSON.stringify({ project: CFG.AI_PROJECT, messages: [{ role: 'system', content: ctx }, { role: 'user', content: q }] }) });
     const j = await r.json(); wait.textContent = j.reply || j.message || 'No pude responder ahora.';

@@ -10,14 +10,18 @@ Reutiliza la lógica probada de universidades-peru/etl/actualizar.py:
 Escribe INCREMENTAL (cada 100 unis) sobre data/universidades.json,
 preservando todas las claves y agregando solo los campos nuevos.
 """
-import hashlib, json, math, os, subprocess, time
+import argparse, glob, hashlib, json, math, os, subprocess, time
 import requests
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 ROOT = os.path.dirname(HERE)
 DATA = os.path.join(ROOT, "data", "universidades.json")
 CACHE = os.path.join(HERE, "cache")
-MAILTO = "unimauro@gmail.com"
+CACHE_OA = os.path.join(CACHE, "oa-2026-12")   # caché por corte (no reusar datos viejos)
+KEY = os.environ.get("OPENALEX_API_KEY", "")   # opcional; sin correo personal en requests
+MAILTO = ""
+PISO_BUDGET = 60   # no agotar la cuota diaria compartida por IP
+Q_CORTE = "2026-12"
 OA = "https://api.openalex.org"
 SJR_ANIO = 2025
 SJR_PARQUET = ("https://raw.githubusercontent.com/ikashnitsky/sjrdata/master/"
@@ -37,16 +41,22 @@ class BudgetExhausted(Exception):
 
 
 def get_json(url, intentos=8):
-    os.makedirs(CACHE, exist_ok=True)
-    ruta = os.path.join(CACHE, hashlib.sha1(url.encode()).hexdigest() + ".json")
+    url = url.replace("&mailto=", "")
+    if KEY:
+        url += f"&api_key={KEY}"
+    os.makedirs(CACHE_OA, exist_ok=True)
+    ruta = os.path.join(CACHE_OA, hashlib.sha1(url.encode()).hexdigest() + ".json")
     if os.path.exists(ruta):
         with open(ruta) as f:
             return json.load(f)
     for i in range(intentos):
         try:
             r = requests.get(url, timeout=90,
-                             headers={"User-Agent": f"observatorio-universidades-latam (mailto:{MAILTO})"})
+                             headers={"User-Agent": "observatorio-universidades-latam/1.1"})
             if r.status_code == 200:
+                rem = r.headers.get("x-ratelimit-remaining")
+                if not KEY and rem is not None and int(rem) < PISO_BUDGET:
+                    raise BudgetExhausted(f"quedan {rem} créditos (piso {PISO_BUDGET})")
                 d = r.json()
                 with open(ruta, "w") as f:
                     json.dump(d, f)
@@ -150,11 +160,28 @@ def resolver_issn(source_ids, cache_issn):
             cache_issn.setdefault(s, [])
 
 
+def precargar_issn(cache_issn):
+    """Reusa respuestas /sources ya cacheadas (cualquier corte): ISSN de una revista no cambia."""
+    for f in glob.glob(os.path.join(CACHE, "**", "*.json"), recursive=True):
+        try:
+            d = json.load(open(f))
+        except Exception:
+            continue
+        for s in (d.get("results") or []) if isinstance(d, dict) else []:
+            if isinstance(s, dict) and "issn_l" in s and str(s.get("id", "")).split("/")[-1].startswith("S"):
+                issns = {issn8(s["issn_l"])} if s.get("issn_l") else set()
+                issns |= {issn8(x) for x in s.get("issn") or []}
+                cache_issn[s["id"].rsplit("/", 1)[1]] = [x for x in issns if len(x) == 8]
+
+
 def calidad_q(fuentes, cache_issn, sjr):
     denom = q1 = q12 = 0
     for sid, n in fuentes:
+        issns = cache_issn.get(sid, [])
+        if not issns:   # sin ISSN = repositorio/tesis/otros: fuera del denominador
+            continue
         denom += n
-        qs = [sjr[i] for i in cache_issn.get(sid, []) if i in sjr]
+        qs = [sjr[i] for i in issns if i in sjr]
         if not qs:
             continue
         q = min(qs)
@@ -167,6 +194,29 @@ def calidad_q(fuentes, cache_issn, sjr):
     return round(100 * q1 / denom, 1), round(100 * q12 / denom, 1)
 
 
+def recalcular_q_julio(unis, cache_issn, sjr):
+    """Recalcula %Q1 del corte jul-2026 con el denominador nuevo (solo revistas con ISSN),
+    usando las respuestas group_by cacheadas en jul-2026 (sin llamar a la API)."""
+    n = 0
+    for u in unis:
+        if u.get("q_corte") != "2026-07" or "q1_pct" not in u:
+            continue
+        url = (f"{OA}/works?filter=institutions.id:{bare(u['oa'])}"
+               f"&group_by=primary_location.source.id&per-page=200&mailto=unimauro@gmail.com")
+        ruta = os.path.join(CACHE, hashlib.sha1(url.encode()).hexdigest() + ".json")
+        if not os.path.exists(ruta):
+            u.pop("q1_pct", None); u.pop("q12_pct", None); continue
+        d = json.load(open(ruta))
+        fs = [(g["key"].rsplit("/", 1)[1], g["count"]) for g in d.get("group_by", [])
+              if (g.get("key") or "").startswith("https://openalex.org/S")]
+        q1, q12 = calidad_q(fs, cache_issn, sjr)
+        if q1 is None:
+            u.pop("q1_pct", None); u.pop("q12_pct", None)
+        else:
+            u["q1_pct"], u["q12_pct"] = q1, q12; n += 1
+    log(f"  %Q1 jul-2026 recalculado (denominador solo revistas): {n}")
+
+
 def guardar(base):
     tmp = DATA + ".tmp"
     with open(tmp, "w") as f:
@@ -175,6 +225,12 @@ def guardar(base):
 
 
 def main():
+    ap = argparse.ArgumentParser()
+    ap.add_argument("--paises", default="", help="ej. PE,CL (vacío = todos)")
+    ap.add_argument("--top", type=int, default=0, help="solo las N de mayor índice por filtro")
+    ap.add_argument("--refrescar", action="store_true", help="recalcular aunque ya tenga datos")
+    ap.add_argument("--recalcular-julio", action="store_true", help="%%Q1 jul-2026 con denominador nuevo (offline)")
+    args = ap.parse_args()
     with open(DATA) as f:
         base = json.load(f)
     unis = base["unis"]
@@ -185,7 +241,20 @@ def main():
 
     log("2) OpenAlex por universidad (inv + N&S + Q1)…")
     cache_issn = {}
-    orden = sorted(unis, key=lambda x: -x.get("score", 0))
+    precargar_issn(cache_issn)
+    log(f"  ISSN precargados desde caché: {len(cache_issn):,}")
+    if args.recalcular_julio:
+        recalcular_q_julio(unis, cache_issn, sjr)
+    paises = {p.strip().upper() for p in args.paises.split(",") if p.strip()}
+    orden = sorted([u for u in unis if u.get("tipo", "universidad") == "universidad"
+                    and (not paises or u["cc"] in paises)], key=lambda x: -x.get("score", 0))
+    if args.top:
+        orden = orden[:args.top]
+    if args.refrescar:
+        for u in orden:
+            if True:
+                for k in ("ns", "inv", "pub_inv", "cit_inv", "q1_pct", "q12_pct", "q_corte"):
+                    u.pop(k, None)
     n = len(orden)
     hecho = 0
     detenido = False
@@ -211,6 +280,7 @@ def main():
                 q1, q12 = calidad_q(fs, cache_issn, sjr)
                 if q1 is not None:
                     u["q1_pct"], u["q12_pct"] = q1, q12
+            u["q_corte"] = Q_CORTE
             hecho += 1
         except BudgetExhausted as e:
             log(f"  BUDGET agotado en {u['name'][:40]} ({e}). Guardo y salgo; "

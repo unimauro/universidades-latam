@@ -12,10 +12,10 @@
   gtag('config', 'G-W0LNVD3V9W');
 </script>
 <title>Ranking de Universidades de Latinoamérica y España · bibliométrico, abierto y reproducible</title>
-<meta name="description" content="Ranking bibliométrico de ~1000 universidades de Latinoamérica y España a partir de datos abiertos (OpenAlex, CC0). Índice de impacto, calidad Q1-Q2 (SCImago), producción, citas y ranking por país. Transparente y reproducible.">
+<meta name="description" content="Ranking bibliométrico de ~900 universidades de Latinoamérica y España a partir de datos abiertos (OpenAlex, CC0). Índice de impacto, calidad Q1-Q2 (SCImago), producción, citas y ranking por país. Transparente y reproducible.">
 <link rel="canonical" href="https://unimauro.github.io/universidades-latam/">
 <meta property="og:title" content="Ranking de Universidades de Latinoamérica y España">
-<meta property="og:description" content="Bibliométrico, abierto y reproducible. ~1000 universidades, 21 países, datos OpenAlex (CC0). Más transparente que los rankings tradicionales.">
+<meta property="og:description" content="Bibliométrico, abierto y reproducible. ~900 universidades, 21 países, datos OpenAlex (CC0). Más transparente que los rankings tradicionales.">
 <meta property="og:type" content="website">
 <meta property="og:url" content="https://unimauro.github.io/universidades-latam/">
 <meta property="og:image" content="https://unimauro.github.io/universidades-latam/assets/og.png">
@@ -145,6 +145,8 @@ select{appearance:none;-webkit-appearance:none;background-image:url("data:image/
 :root[data-theme="dark"] .combo .opt .orank{color:var(--oro)}
 .combo .opt .oname{flex:1}.combo .opt small{color:var(--muted)}
 .combo .empty{padding:14px;text-align:center;color:var(--muted);font-size:13px}
+.tag.corte{text-transform:none;letter-spacing:0;background:rgba(255,255,255,.08);border-color:rgba(255,255,255,.25);color:#dfe6f7;margin-left:6px;max-width:100%;white-space:normal}
+@media(max-width:620px){.tag.corte{margin-left:0}}
 .pill{display:inline-block;font-size:11px;padding:2px 8px;border-radius:20px;background:color-mix(in srgb,var(--oro) 20%,transparent);color:var(--tinta)}
 .note{font-size:12.5px;color:var(--muted);margin-top:10px}
 #map{height:560px;border-radius:16px;border:1px solid var(--line)}
@@ -181,8 +183,9 @@ footer{padding:34px 0;color:var(--muted);font-size:13px}
   <canvas id="stars"></canvas>
   <div class="wrap">
   <span class="tag">✦ OpenAlex · SCImago · 21 países · reproducible</span>
+  <span class="tag corte" id="corteTag">Datos: OpenAlex al 1 dic 2026 · SCImago SJR 2025</span>
   <h1>El mapa del conocimiento de <em>Latinoamérica y España</em></h1>
-  <p>Un ranking bibliométrico, abierto y reproducible de casi mil universidades de la región. Solo datos abiertos, sin cajas negras: cada número se puede verificar. Hacemos visible lo que los rankings globales dejan en la sombra.</p>
+  <p>Un ranking bibliométrico, abierto y reproducible de casi 900 universidades de la región. Solo datos abiertos, sin cajas negras: cada número se puede verificar. Hacemos visible lo que los rankings globales dejan en la sombra.</p>
   <div class="herofind">
     <div class="combo hs" id="heroSearch" data-ph="🔎 Encuentra tu universidad…"></div>
   </div>
@@ -193,7 +196,7 @@ footer{padding:34px 0;color:var(--muted);font-size:13px}
 <section id="resumen"><div class="wrap">
   <div class="eyebrow">Panorama</div>
   <h2>La región en cifras</h2>
-  <p class="lead">Universo: universidades con producción científica real (más de 1.000 publicaciones en OpenAlex). Indicador principal: índice de impacto ponderado (anti-volumen inflado).</p>
+  <p class="lead">Universo: universidades con producción científica real (más de 1.000 registros en OpenAlex). Indicador principal: índice de impacto ponderado (anti-volumen inflado).</p>
   <div class="kpis" id="kpis"></div>
 </div></section>
 
@@ -262,26 +265,39 @@ footer{padding:34px 0;color:var(--muted);font-size:13px}
     </div>
     <div class="card">
       <h3>Índice de impacto (anti-volumen inflado)</h3>
-      <p style="font-size:14px;color:var(--muted)">score = 100 · (0,45·<em>h</em> + 0,25·<em>citas/pub</em> + 0,15·<em>volumen</em> + 0,15·<em>citas</em>), normalizado. Pondera el <strong>impacto</strong> por encima de la cantidad: publicar mucho en revistas de bajo perfil no infla el puesto. Volumen y citas en escala logarítmica; citas/pub con tope en el percentil 95 para que un solo paper hiper-citado no domine.</p>
-  <p class="note"><strong>Indicadores de calidad (%Q1 SCImago, per cápita, Nature&amp;Science):</strong> ya calculados para el top 200 y en proceso de extensión al resto (OpenAlex introdujo un límite diario de consultas). El puesto en el ranking <strong>no depende de ellos</strong> — se calcula con el índice de impacto, disponible para las 966 universidades. Los indicadores de calidad son columnas complementarias.</p>
-      <p class="note"><strong>Advertencia honesta:</strong> ranking exploratorio, no oficial. Las mega-colaboraciones (física de partículas, astronomía) inflan el h-index de universidades pequeñas; léelo junto a Leiden Ranking Open y SCImago.</p>
+      <p style="font-size:14px;color:var(--muted)">score = 100 · (0,45·<em>h-index</em> + 0,25·<em>citas/publicación</em> + 0,15·<em>volumen</em> + 0,15·<em>citas</em>), cada componente dividido entre el máximo de la región. Volumen y citas en escala logarítmica; citas/publicación con tope en el percentil 95 para que pocos papers hiper-citados no dominen. Pondera el <strong>impacto</strong> por encima de la cantidad.</p>
+      <p style="font-size:14px;color:var(--muted)"><strong>Volumen</strong> = trabajos que devuelve la búsqueda estándar de OpenAlex (<code>/works?filter=institutions.id:…</code>). Desde 2026 el contador de la ficha de cada institución en OpenAlex suma además registros de repositorios (tesis, datasets: la "expansion pack" <em>xpac</em>), que en algunas universidades duplican o triplican el volumen. Los excluimos para no premiar el tamaño del repositorio. Las universidades donde esa diferencia es grande llevan la marca <span class="pill">repos.</span></p>
+      <p class="note"><strong>%Q1 / %Q1-Q2:</strong> de los trabajos de la universidad publicados en revistas con ISSN (sus 200 revistas más frecuentes), qué porcentaje está en revistas Q1 (o Q1-Q2) de SCImago SJR 2025. Es una columna complementaria: <strong>el puesto no depende de ella</strong>. Hoy está calculada para <span id="nQ1">~190</span> universidades: el top ~190 de la región (corte jul-2026) y las 18 primeras de Perú (corte dic-2026); el resto muestra “…”. OpenAlex limita las consultas diarias gratuitas, por eso se completa por tandas.</p>
     </div>
   </div>
   <div class="card" style="margin-top:20px">
-    <h3>🔍 Auditoría de datos (lo que los rankings tradicionales no muestran)</h3>
-    <p style="font-size:14px;color:var(--muted)">OpenAlex es abierto pero no está curado: a veces mezcla instituciones homónimas de distintos países. Antes de publicar, <strong>auditamos las afiliaciones</strong> y depuramos el ranking:</p>
+    <h3>Límites (léase antes de citar)</h3>
     <ul style="font-size:14px;padding-left:18px;color:var(--muted)">
-      <li><strong>31 centros e institutos excluidos</strong> — no son universidades (institutos de investigación, parques científicos, fundaciones), aunque OpenAlex los clasifique como educación.</li>
-      <li><strong>1 colisión de afiliación corregida</strong> — "Universidad de Londres" (México) tenía atribuidos papers de la <em>University of London</em> (Reino Unido); lo detectamos revisando sus trabajos más citados (Box-Cox 1964, Bradford Hill 1965) y la excluimos.</li>
+      <li>Mide <strong>producción e impacto de investigación</strong> según OpenAlex. No mide docencia, empleabilidad, gestión ni calidad institucional, y no reemplaza al licenciamiento de SUNEDU ni a otros rankings oficiales.</li>
+      <li>El h-index, las citas totales y la serie anual (columna Trayectoria) vienen de la ficha de la institución en OpenAlex y pueden incluir registros de repositorio. En universidades marcadas <span class="pill">repos.</span>, la trayectoria puede reflejar la carga de tesis más que la investigación.</li>
+      <li>Las mega-colaboraciones (física de partículas, encuestas globales de salud, redes de ecología amazónica) elevan el h-index de universidades con pocos autores en ellas. Son afiliaciones reales, no errores, pero pesan mucho.</li>
+      <li>Depende de que OpenAlex atribuya bien cada afiliación. Entre jul-2026 y dic-2026 OpenAlex corrigió muchas atribuciones; por eso algunas universidades cambian mucho de puesto entre cortes.</li>
+      <li>Ranking exploratorio e independiente, no oficial. Conviene leerlo junto a Leiden Ranking Open y SCImago Institutions Rankings.</li>
     </ul>
-    <p class="note">Este paso —el mismo que aplican Leiden Ranking y la crítica bibliométrica seria— es lo que un ranking con data secreta no puede ofrecer: aquí cada exclusión es verificable.</p>
+  </div>
+  <div class="card" style="margin-top:20px">
+    <h3>🔍 Auditoría de datos (lo que los rankings tradicionales no muestran)</h3>
+    <p style="font-size:14px;color:var(--muted)">OpenAlex es abierto pero no está curado: a veces clasifica como “educación” a entidades que no son universidades, separa facultades de su universidad o mezcla instituciones homónimas. Antes de publicar <strong>auditamos las afiliaciones</strong> (corte 1 dic 2026):</p>
+    <ul style="font-size:14px;padding-left:18px;color:var(--muted)" id="audList">
+      <li><strong><span data-m="centros_excluidos">30</span> centros e institutos excluidos</strong>: no son universidades (institutos de investigación, ministerios, fundaciones), aunque OpenAlex los clasifique como educación.</li>
+      <li><strong><span data-m="subunidades_excluidas">36</span> sub-unidades excluidas</strong>: facultades, institutos o campus cuya universidad madre ya está en el ranking (p. ej. FES Iztacala de la UNAM, institutos de la USP). Incluirlas contaría dos veces los mismos papers.</li>
+      <li><strong><span data-m="colisiones">2</span> colisiones de afiliación</strong>: “Saint Louis University” (sede Madrid) tenía atribuidos los papers de Saint Louis University de Misuri (EE. UU.), y la Universidad San Pedro (Chimbote, Perú) recibe papers firmados solo como “USP” que son de la Universidade de São Paulo (7 de sus 8 trabajos más citados). Ambas excluidas.</li>
+      <li><strong>1 duplicado</strong>: “ESIC University” y “ESIC Business &amp; Marketing School” son la misma institución con los mismos papers; se conserva una.</li>
+      <li>En el corte de jul-2026 se había excluido “Universidad de Londres” (México) por mezclarse con la University of London; OpenAlex ya corrigió esa atribución.</li>
+    </ul>
+    <p class="note">Cada exclusión, con su motivo, está en <code>data/clasificacion.json</code> del repositorio y es verificable con la API pública. Este paso es el mismo que aplican Leiden Ranking y la crítica bibliométrica seria.</p>
   </div>
 </div></section>
 
 <footer><div class="wrap">
   Ranking de Universidades de Latinoamérica y España · datos abiertos OpenAlex (CC0) + SCImago · construido por
   <a href="https://unimauro.github.io" target="_blank" rel="noopener">Carlos Cárdenas (@unimauro)</a>.
-  Ranking exploratorio e independiente, no oficial.
+  Ranking exploratorio e independiente, no oficial. Datos: OpenAlex al 1 dic 2026 · SCImago SJR 2025.
 </div></footer>
 
 <div id="yape" style="position:fixed;inset:0;background:rgba(0,0,0,.6);z-index:80;display:none;align-items:center;justify-content:center" onclick="if(event.target===this)this.style.display='none'">
